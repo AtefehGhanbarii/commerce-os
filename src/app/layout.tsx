@@ -1,8 +1,10 @@
 import "./globals.css";
+import "@fontsource-variable/vazirmatn";
+import { AppProviders } from "@/src/components/providers/AppProviders";
 
 export const metadata = {
-  title: "Commerce-os",
-  description: "Enterprise Commerce Platform",
+  title: "Commerce OS | مدیریت فروشگاه",
+  description: "سیستم مدیریت و فروشگاه اینترنتی",
 };
 
 export default function RootLayout({
@@ -11,10 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-    >
-      <body>{children}</body>
+    <html lang="fa" dir="rtl">
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }
