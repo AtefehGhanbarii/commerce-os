@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Commerce OS – Frontend
+
+A modern, full-featured e-commerce frontend for an online digital gadgets store, built with Next.js, React, and TypeScript.
+
+Commerce OS is designed to provide a complete shopping experience, including product discovery, shopping cart, checkout, order tracking, and account management, alongside an administrative dashboard.
+
+## Features
+
+### Storefront
+
+- Responsive homepage and product catalog
+- Product search, filtering, and pagination
+- Product detail pages with variant selection and image gallery
+- Shopping cart with persistent state
+- Checkout and order creation
+- Mock payment flow for development and testing
+
+### User Account
+
+- Authentication and protected routes
+- Order history and order details
+- Address management
+- Account dashboard
+
+### Admin Dashboard
+
+- Protected admin routes
+- Product management
+- Order management
+- Order and payment status filtering
+- Paginated order listing
+
+## Tech Stack
+
+| Category           | Technologies         |
+| ------------------ | -------------------- |
+| Framework          | Next.js              |
+| UI Library         | React                |
+| Language           | TypeScript           |
+| Styling            | Tailwind CSS         |
+| Server State       | TanStack Query       |
+| Client State       | Zustand              |
+| Forms & Validation | React Hook Form, Zod |
+| Icons              | Lucide React         |
+| Charts             | Recharts             |
+
+## Project Architecture
+
+The project follows a feature-based structure to keep components, hooks, services, and types organized by domain.
+
+```text
+src/
+├── app/
+│   ├── (home)/
+│   ├── account/
+│   ├── admin/
+│   └── auth/
+├── components/
+│   ├── admin/
+│   └── header/
+├── features/
+│   ├── auth/
+│   ├── addresses/
+│   ├── cart/
+│   ├── checkout/
+│   ├── orders/
+│   └── products/
+└── lib/
+```
+
+## Backend
+
+The frontend communicates with a separate REST API backend built with Node.js, Express, Prisma, and PostgreSQL.
+
+**Backend Repository:**  
+[Commerce OS – Backend](https://github.com/AtefehGhanbarii/commerce-os-backend)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- pnpm
+
+### Installation
+
+Clone the repository:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/AtefehGhanbarii/commerce-os.git
+cd commerce-os
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Install dependencies:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Environment Variables
 
-## Learn More
+Create a `.env.local` file in the project root:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Make sure the backend API is running before starting the frontend.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Run Development Server
 
-## Deploy on Vercel
+```bash
+pnpm dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Status
+
+Commerce OS is actively under development. Features are being implemented incrementally, with a focus on maintainable architecture, real-world e-commerce workflows, and a responsive user experience.
+
+## Author
+
+**Atefeh Ghanbarii**
+
+[GitHub Profile](https://github.com/AtefehGhanbarii)
