@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   RefreshCw,
   ShoppingCart,
@@ -293,7 +294,13 @@ export function AdminOrdersPage() {
                       className="border-t border-border transition hover:bg-surface"
                     >
                       <td className="whitespace-nowrap px-5 py-4 font-semibold">
-                        <bdi>{order.orderNumber}</bdi>
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="text-primary transition hover:underline"
+                          title="مشاهده جزئیات سفارش"
+                        >
+                          <bdi>{order.orderNumber}</bdi>
+                        </Link>
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4">

@@ -1,50 +1,51 @@
 import Link from "next/link";
+import { ArrowUpLeft } from "lucide-react";
 
-const orders = [
-  {
-    id: "#ORD-1001",
-    customer: "علی محمدی",
-    date: "۱۴۰۵/۰۸/۰۱",
-    amount: "۲۵,۰۰۰,۰۰۰ تومان",
-    status: "تکمیل شده",
-    statusType: "success",
-  },
-  {
-    id: "#ORD-1002",
-    customer: "سارا احمدی",
-    date: "۱۴۰۵/۰۸/۰۱",
-    amount: "۸,۵۰۰,۰۰۰ تومان",
-    status: "در حال پردازش",
-    statusType: "warning",
-  },
-  {
-    id: "#ORD-1003",
-    customer: "محمد رضایی",
-    date: "۱۴۰۵/۰۷/۳۰",
-    amount: "۱۲,۳۰۰,۰۰۰ تومان",
-    status: "لغو شده",
-    statusType: "danger",
-  },
-  {
-    id: "#ORD-1004",
-    customer: "نگار کریمی",
-    date: "۱۴۰۵/۰۷/۲۹",
-    amount: "۴,۷۰۰,۰۰۰ تومان",
-    status: "تکمیل شده",
-    statusType: "success",
-  },
-];
+import type { OrderStatus } from "@/src/features/orders/types/order.types";
+import type { AdminDashboardRecentOrder } from "@/src/features/admin-dashboard/types/admin-dashboard.types";
 
-const statusStyles = {
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger",
+interface RecentOrdersProps {
+  orders: AdminDashboardRecentOrder[];
+}
+
+const numberFormatter = new Intl.NumberFormat("fa-IR");
+
+const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING_PAYMENT: "در انتظار پرداخت",
+  CONFIRMED: "تأیید شده",
+  PROCESSING: "در حال پردازش",
+  SHIPPED: "ارسال شده",
+  DELIVERED: "تحویل شده",
+  CANCELLED: "لغو شده",
 };
 
-export function RecentOrders() {
+const statusStyles: Record<OrderStatus, string> = {
+  PENDING_PAYMENT: "bg-warning/10 text-warning",
+  CONFIRMED: "bg-info/10 text-info",
+  PROCESSING: "bg-info/10 text-info",
+  SHIPPED: "bg-primary/10 text-primary",
+  DELIVERED: "bg-success/10 text-success",
+  CANCELLED: "bg-danger/10 text-danger",
+};
+
+function formatPrice(price: number) {
+  return `${numberFormatter.format(price)} تومان`;
+}
+
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(date));
+}
+
+export function RecentOrders({ orders }: RecentOrdersProps) {
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-background">
-      <div className="flex items-center justify-between border-b border-border p-6">
+      <div className="flex items-center justify-between gap-3 border-b border-border p-6">
         <div>
           <h2 className="font-semibold">سفارش‌های اخیر</h2>
 
@@ -55,62 +56,70 @@ export function RecentOrders() {
 
         <Link
           href="/admin/orders"
-          className="text-sm font-medium text-foreground hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground hover:underline"
         >
           مشاهده همه
+          <ArrowUpLeft size={15} />
         </Link>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[650px] text-right text-sm">
-          <thead className="bg-surface text-muted-foreground">
-            <tr>
-              <th className="px-6 py-4 font-medium">شماره سفارش</th>
-              <th className="px-6 py-4 font-medium">مشتری</th>
-              <th className="px-6 py-4 font-medium">تاریخ</th>
-              <th className="px-6 py-4 font-medium">مبلغ</th>
-              <th className="px-6 py-4 font-medium">وضعیت</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {orders.map((order) => (
-              <tr
-                key={order.id}
-                className="border-t border-border transition hover:bg-surface"
-              >
-                <td className="whitespace-nowrap px-6 py-4 font-medium">
-                  <bdi>{order.id}</bdi>
-                </td>
-
-                <td className="whitespace-nowrap px-6 py-4">
-                  {order.customer}
-                </td>
-
-                <td className="whitespace-nowrap px-6 py-4 text-muted-foreground">
-                  {order.date}
-                </td>
-
-                <td className="whitespace-nowrap px-6 py-4 font-medium">
-                  {order.amount}
-                </td>
-
-                <td className="whitespace-nowrap px-6 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-                      statusStyles[
-                        order.statusType as keyof typeof statusStyles
-                      ]
-                    }`}
-                  >
-                    {order.status}
-                  </span>
-                </td>
+      {orders.length === 0 ? (
+        <div className="px-6 py-14 text-center text-sm text-muted-foreground">
+          هنوز سفارشی در فروشگاه ثبت نشده است.
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-right text-sm">
+            <thead className="bg-surface text-muted-foreground">
+              <tr>
+                <th className="px-6 py-4 font-medium">شماره سفارش</th>
+                <th className="px-6 py-4 font-medium">گیرنده</th>
+                <th className="px-6 py-4 font-medium">تاریخ</th>
+                <th className="px-6 py-4 font-medium">مبلغ</th>
+                <th className="px-6 py-4 font-medium">وضعیت</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {orders.map((order) => (
+                <tr
+                  key={order.id}
+                  className="border-t border-border transition hover:bg-surface"
+                >
+                  <td className="whitespace-nowrap px-6 py-4 font-medium">
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="hover:text-primary hover:underline"
+                    >
+                      <bdi>{order.orderNumber}</bdi>
+                    </Link>
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4">
+                    {order.recipientName}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4 text-muted-foreground">
+                    {formatDate(order.createdAt)}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4 font-medium">
+                    {formatPrice(order.totalAmount)}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <span
+                      className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${statusStyles[order.status]}`}
+                    >
+                      {ORDER_STATUS_LABELS[order.status]}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

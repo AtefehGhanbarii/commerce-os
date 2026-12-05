@@ -23,24 +23,15 @@ export function getOrders(
 ): Promise<OrdersResponse> {
   const queryParams = new URLSearchParams();
 
-  if (params.page) {
-    queryParams.set("page", String(params.page));
-  }
-
-  if (params.limit) {
-    queryParams.set("limit", String(params.limit));
-  }
-
-  if (params.status) {
-    queryParams.set("status", params.status);
-  }
+  if (params.page) queryParams.set("page", String(params.page));
+  if (params.limit) queryParams.set("limit", String(params.limit));
+  if (params.status) queryParams.set("status", params.status);
 
   const query = queryParams.toString();
-
   return apiRequest<OrdersResponse>(`/orders${query ? `?${query}` : ""}`);
 }
 
-// دریافت جزئیات یک سفارش
+// دریافت جزئیات یک سفارش کاربر
 export function getOrderById(id: number): Promise<OrderResponse> {
   return apiRequest<OrderResponse>(`/orders/${id}`);
 }
@@ -51,27 +42,22 @@ export function getAdminOrders(
 ): Promise<OrdersResponse> {
   const queryParams = new URLSearchParams();
 
-  if (params.page) {
-    queryParams.set("page", String(params.page));
-  }
-
-  if (params.limit) {
-    queryParams.set("limit", String(params.limit));
-  }
-
-  if (params.status) {
-    queryParams.set("status", params.status);
-  }
-
+  if (params.page) queryParams.set("page", String(params.page));
+  if (params.limit) queryParams.set("limit", String(params.limit));
+  if (params.status) queryParams.set("status", params.status);
   if (params.paymentStatus) {
     queryParams.set("paymentStatus", params.paymentStatus);
   }
 
   const query = queryParams.toString();
-
   return apiRequest<OrdersResponse>(
     `/orders/admin/all${query ? `?${query}` : ""}`,
   );
+}
+
+// دریافت جزئیات سفارش برای ادمین
+export function getAdminOrderById(id: number): Promise<OrderResponse> {
+  return apiRequest<OrderResponse>(`/orders/admin/${id}`);
 }
 
 // تغییر وضعیت سفارش توسط ادمین

@@ -1,0 +1,19 @@
+برای لینک شدن فهرست سفارش‌ها به صفحه جزئیات، در فایل زیر:
+src/features/orders/components/admin/AdminOrdersPage.tsx
+
+1) این import را اضافه کن:
+import Link from "next/link";
+
+2) محتوای سلول شماره سفارش را با این قطعه جایگزین کن:
+
+<td className="whitespace-nowrap px-5 py-4 font-semibold">
+  <Link
+    href={`/admin/orders/${order.id}`}
+    className="text-primary transition hover:underline"
+    title="مشاهده جزئیات سفارش"
+  >
+    <bdi>{order.orderNumber}</bdi>
+  </Link>
+</td>
+
+باقی فایل AdminOrdersPage.tsx بدون تغییر بماند.

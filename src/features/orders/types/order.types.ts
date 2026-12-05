@@ -8,6 +8,19 @@ export type OrderStatus =
 
 export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED";
 
+export type PaymentProvider =
+  | "MOCK"
+  | "ZARINPAL"
+  | "ZIBAL"
+  | "IDPAY"
+  | "MELLAT"
+  | "SAMAN"
+  | "SADAD"
+  | "PASARGAD"
+  | "PARSIAN"
+  | "IRANKISH"
+  | "MANUAL";
+
 export interface OrderItemOption {
   option: string;
   value: string;
@@ -18,7 +31,7 @@ export interface OrderItem {
   orderId: number;
   variantId: number;
   productTitle: string;
-  productSlug: string;
+  productSlug: string | null;
   variantTitle: string | null;
   sku: string;
   imageUrl: string | null;
@@ -26,6 +39,24 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+}
+
+export interface OrderUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface OrderPayment {
+  id: number;
+  provider: PaymentProvider;
+  status: PaymentStatus;
+  amount: number;
+  authority: string | null;
+  transactionId: string | null;
+  paidAt: string | null;
+  failedAt: string | null;
+  createdAt: string;
 }
 
 export interface Order {
@@ -41,8 +72,7 @@ export interface Order {
   shippingCost: number;
   totalAmount: number;
 
-  addressId: number;
-
+  addressId: number | null;
   recipientName: string;
   phone: string;
   province: string;
@@ -51,14 +81,15 @@ export interface Order {
   shippingAddress: string;
   plaque: string | null;
   unit: string | null;
+  shippingMethod?: string | null;
 
   customerNote: string | null;
   adminNote?: string | null;
   cancelReason?: string | null;
-
   trackingCode: string | null;
 
   reservationExpiresAt: string | null;
+  paidAt?: string | null;
   cancelledAt: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
@@ -67,6 +98,8 @@ export interface Order {
   updatedAt: string;
 
   items: OrderItem[];
+  user?: OrderUser | null;
+  payments?: OrderPayment[];
 }
 
 export interface CreateOrderInput {
