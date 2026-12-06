@@ -111,6 +111,22 @@ export interface CreateOrderInput {
   customerNote?: string;
 }
 
+export interface OrderStats {
+  total: number;
+  PENDING_PAYMENT: number;
+  CONFIRMED: number;
+  PROCESSING: number;
+  SHIPPED: number;
+  DELIVERED: number;
+  CANCELLED: number;
+  ACTIVE: number;
+}
+
+export interface OrderStatsResponse {
+  success: boolean;
+  data: OrderStats;
+}
+
 export interface UpdateOrderStatusInput {
   status: OrderStatus;
   trackingCode?: string;

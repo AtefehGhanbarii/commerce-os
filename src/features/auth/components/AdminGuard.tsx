@@ -9,6 +9,8 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
 
+  const isAdmin = !isLoading && user?.role === "ADMIN";
+
   useEffect(() => {
     if (isLoading) return;
 
@@ -17,15 +19,21 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // if (user.role !== "ADMIN") {
-    //   router.replace("/");
-    // }
+    if (user.role !== "ADMIN") {
+      router.replace("/");
+    }
   }, [user, isLoading, router]);
 
-  if (isLoading || !user) {
+  if (!isAdmin) {
+    const message = isLoading
+      ? "در حال بررسی دسترسی..."
+      : !user
+        ? "در حال انتقال به صفحه ورود..."
+        : "شما اجازه دسترسی به پنل مدیریت را ندارید.";
+
     return (
       <div className="flex min-h-screen items-center justify-center">
-        در حال بررسی دسترسی...
+        {message}
       </div>
     );
   }

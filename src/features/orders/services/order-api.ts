@@ -6,6 +6,7 @@ import type {
   GetOrdersParams,
   OrderResponse,
   OrdersResponse,
+  OrderStatsResponse,
   UpdateOrderStatusInput,
 } from "../types/order.types";
 
@@ -34,6 +35,11 @@ export function getOrders(
 // دریافت جزئیات یک سفارش کاربر
 export function getOrderById(id: number): Promise<OrderResponse> {
   return apiRequest<OrderResponse>(`/orders/${id}`);
+}
+
+// دریافت آمار سفارش‌های کاربر
+export function getOrderStats(): Promise<OrderStatsResponse> {
+  return apiRequest<OrderStatsResponse>("/orders/stats");
 }
 
 // دریافت همه سفارش‌ها برای ادمین

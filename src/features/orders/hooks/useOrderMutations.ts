@@ -24,7 +24,6 @@ export function useCreateOrder() {
   });
 }
 
-// تغییر وضعیت سفارش توسط ادمین
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
 
@@ -32,15 +31,10 @@ export function useUpdateOrderStatus() {
     mutationFn: ({ id, data }: { id: number; data: UpdateOrderStatusInput }) =>
       updateOrderStatus(id, data),
 
-    onSuccess: async (_, variables) => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: orderKeys.all,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: orderKeys.detail(variables.id),
-        }),
-      ]);
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: orderKeys.all,
+      });
     },
   });
 }

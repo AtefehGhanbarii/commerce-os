@@ -5,6 +5,7 @@ import {
   getOrderById,
   getAdminOrders,
   getAdminOrderById,
+  getOrderStats,
 } from "../services/order-api";
 
 import type {
@@ -18,6 +19,8 @@ export const orderKeys = {
   lists: () => [...orderKeys.all, "list"] as const,
   list: (params: GetOrdersParams = {}) =>
     [...orderKeys.lists(), params] as const,
+
+  stats: () => [...orderKeys.all, "stats"] as const,
 
   details: () => [...orderKeys.all, "detail"] as const,
   detail: (id: number) => [...orderKeys.details(), id] as const,
@@ -64,5 +67,14 @@ export function useAdminOrder(id: number) {
     queryFn: () => getAdminOrderById(id),
     enabled: Number.isInteger(id) && id > 0,
     staleTime: 30 * 1000,
+  });
+}
+
+// آمار سفارش‌های کاربر
+export function useOrderStats() {
+  return useQuery({
+    queryKey: orderKeys.stats(),
+    queryFn: getOrderStats,
+    staleTime: 60 * 1000,
   });
 }
