@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  ShoppingCart,
   Trash2,
   Plus,
   Minus,

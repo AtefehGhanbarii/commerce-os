@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle, ArrowRight, Loader2 } from "lucide-react";
 
@@ -38,7 +38,7 @@ const outcomes: {
   },
 ];
 
-export default function MockCheckoutPage() {
+function MockCheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -232,5 +232,24 @@ export default function MockCheckoutPage() {
         </button>
       </section>
     </main>
+  );
+}
+
+export default function MockCheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <main
+          dir="rtl"
+          className="flex min-h-screen items-center justify-center bg-background"
+        >
+          <p className="text-sm text-muted-foreground">
+            در حال بارگذاری درگاه پرداخت...
+          </p>
+        </main>
+      }
+    >
+      <MockCheckoutContent />
+    </Suspense>
   );
 }

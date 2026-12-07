@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   SlidersHorizontal,
@@ -23,27 +23,36 @@ function ProductsPageContent() {
   const [categoryId, setCategoryId] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [page, setPage] = useState(1);
+
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // با تغییر عبارت جست‌وجو از هدر، صفحه‌بندی از ابتدا شروع می‌شود.
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const [pagination, setPagination] = useState({
+    search,
+    page: 1,
+  });
+
+  const page = pagination.search === search ? pagination.page : 1;
+
+  const handlePageChange = (nextPage: number) => {
+    setPagination({
+      search,
+      page: nextPage,
+    });
+  };
 
   const handleCategoryChange = (value: string) => {
     setCategoryId(value);
-    setPage(1);
+    handlePageChange(1);
   };
 
   const handleMinPriceChange = (value: string) => {
     setMinPrice(value);
-    setPage(1);
+    handlePageChange(1);
   };
 
   const handleMaxPriceChange = (value: string) => {
     setMaxPrice(value);
-    setPage(1);
+    handlePageChange(1);
   };
 
   const minPriceValue = useMemo(
@@ -84,7 +93,7 @@ function ProductsPageContent() {
     setCategoryId("");
     setMinPrice("");
     setMaxPrice("");
-    setPage(1);
+    handlePageChange(1);
     setFiltersOpen(false);
 
     // عبارت جست‌وجو را هم از URL حذف می‌کنیم.
@@ -239,7 +248,7 @@ function ProductsPageContent() {
                   sortOrder: "desc",
                 }}
                 page={page}
-                onPageChange={setPage}
+                onPageChange={handlePageChange}
               />
             )}
           </section>

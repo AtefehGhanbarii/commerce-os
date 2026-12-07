@@ -33,7 +33,7 @@ export function loginUser(values: LoginFormValues): Promise<AuthResponse> {
 export function registerUser(
   values: RegisterFormValues,
 ): Promise<AuthResponse> {
-  const { confirmPassword, ...data } = values;
+  const { ...data } = values;
 
   return apiRequest<AuthResponse>("/auth/register", {
     method: "POST",
