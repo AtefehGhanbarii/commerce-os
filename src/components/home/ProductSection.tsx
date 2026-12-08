@@ -1,14 +1,9 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { ProductList } from "@/src/features/products/components/ProductList";
+import { ProductCarousel } from "./ProductCarousel";
 
 export function ProductSection() {
-  const [page, setPage] = useState(1);
-
   return (
     <section
       id="products"
@@ -17,11 +12,11 @@ export function ProductSection() {
       <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-foreground sm:text-2xl">
-            محصولات فروشگاه
+            جدیدترین محصولات
           </h2>
 
           <p className="mt-2 text-xs leading-6 text-muted-foreground sm:text-sm">
-            جدیدترین محصولات فروشگاه را مشاهده کنید.
+            تازه‌ترین محصولات فروشگاه را مشاهده کنید.
           </p>
         </div>
 
@@ -34,13 +29,11 @@ export function ProductSection() {
         </Link>
       </div>
 
-      <ProductList
+      <ProductCarousel
         params={{
           sortBy: "createdAt",
           sortOrder: "desc",
         }}
-        page={page}
-        onPageChange={setPage}
       />
     </section>
   );

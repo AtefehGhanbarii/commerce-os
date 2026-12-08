@@ -78,16 +78,6 @@ export function AccountLayoutShell({ children }: AccountLayoutShellProps) {
         <span className="text-foreground">حساب کاربری</span>
       </div>
 
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-          پنل کاربری
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          مدیریت سفارش‌ها و اطلاعات حساب کاربری
-        </p>
-      </div>
-
       <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-7">
         {/* Sidebar */}
         <aside className="min-w-0 lg:sticky lg:top-6">
