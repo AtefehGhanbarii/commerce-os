@@ -7,6 +7,7 @@ import {
   ShoppingCart,
   ChevronRight,
   ChevronLeft,
+  ExternalLink,
 } from "lucide-react";
 
 import { useAdminOrders } from "../../hooks/useOrders";
@@ -284,6 +285,7 @@ export function AdminOrdersPage() {
                     <th className="px-5 py-4 font-medium">مبلغ کل</th>
                     <th className="px-5 py-4 font-medium">وضعیت سفارش</th>
                     <th className="px-5 py-4 font-medium">وضعیت پرداخت</th>
+                    <th className="px-5 py-4 font-medium">عملیات</th>
                   </tr>
                 </thead>
 
@@ -296,10 +298,11 @@ export function AdminOrdersPage() {
                       <td className="whitespace-nowrap px-5 py-4 font-semibold">
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="text-primary transition hover:underline"
+                          className="inline-flex items-center gap-2 text-primary transition hover:underline"
                           title="مشاهده جزئیات سفارش"
                         >
                           <bdi>{order.orderNumber}</bdi>
+                          <ExternalLink size={14} />
                         </Link>
                       </td>
 
@@ -337,6 +340,15 @@ export function AdminOrdersPage() {
                           label={PAYMENT_STATUS_LABELS[order.paymentStatus]}
                           className={PAYMENT_STATUS_STYLES[order.paymentStatus]}
                         />
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4">
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium text-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+                        >
+                          مشاهده جزئیات
+                          <ExternalLink size={13} />
+                        </Link>
                       </td>
                     </tr>
                   ))}
