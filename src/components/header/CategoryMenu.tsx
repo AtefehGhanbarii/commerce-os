@@ -3,22 +3,31 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { BookOpen, ChevronLeft, Home, Shirt, Smartphone } from "lucide-react";
+import {
+  ChevronLeft,
+  Gamepad2,
+  Home,
+  Package,
+  Smartphone,
+  Puzzle,
+  Watch,
+} from "lucide-react";
 
-import type { CategoryIcon, StoreCategory } from "./data/category-menu.data";
+import type { Category } from "@/src/features/products/types/category.types";
 
 interface CategoryMenuProps {
   isOpen: boolean;
-  categories: StoreCategory[];
+  categories: Category[];
   onClose: () => void;
 }
 
 const categoryIcons = {
-  smartphone: Smartphone,
-  "book-open": BookOpen,
-  shirt: Shirt,
-  home: Home,
-} satisfies Record<CategoryIcon, typeof Smartphone>;
+  "mobile-accessories": Smartphone,
+  "digital-gadgets": Watch,
+  gaming: Gamepad2,
+  "kids-toys": Puzzle,
+  "smart-home": Home,
+};
 
 export function CategoryMenu({
   isOpen,
@@ -37,10 +46,13 @@ export function CategoryMenu({
     return null;
   }
 
+  const SelectedIcon =
+    categoryIcons[selectedCategory.slug as keyof typeof categoryIcons] ??
+    Package;
+
   return (
     <div className="absolute inset-x-0 top-full z-[55] border-b border-border bg-background shadow-xl">
       <div className="mx-auto grid max-w-[1440px] grid-cols-[230px_minmax(0,1fr)] px-8 py-6">
-        {/* Category List */}
         <div className="border-l border-border pl-4">
           <h3 className="mb-4 text-sm font-bold text-foreground">
             دسته‌بندی محصولات
@@ -48,11 +60,13 @@ export function CategoryMenu({
 
           <div className="space-y-1">
             {categories.map((category, index) => {
-              const Icon = categoryIcons[category.icon];
+              const Icon =
+                categoryIcons[category.slug as keyof typeof categoryIcons] ??
+                Package;
 
               return (
                 <button
-                  key={category.title}
+                  key={category.id}
                   type="button"
                   onMouseEnter={() => setActiveCategory(index)}
                   onClick={() => setActiveCategory(index)}
@@ -64,7 +78,7 @@ export function CategoryMenu({
                 >
                   <span className="flex items-center gap-3">
                     <Icon size={19} />
-                    {category.title}
+                    {category.name}
                   </span>
 
                   <ChevronLeft size={15} />
@@ -74,32 +88,31 @@ export function CategoryMenu({
           </div>
         </div>
 
-        {/* Category Submenus */}
-        <div className="grid grid-cols-2 gap-8 px-8 xl:grid-cols-3">
-          {selectedCategory.columns.map((column) => (
-            <div key={column.title}>
-              <h3 className="mb-4 text-sm font-bold text-foreground">
-                {column.title}
-              </h3>
+        <div className="px-8">
+          <div className="mb-4 flex items-center gap-2">
+            <SelectedIcon size={18} className="text-primary" />
 
-              <div className="space-y-3">
-                {column.items.map((item) => (
-                  <Link
-                    key={item}
-                    href={selectedCategory.href}
-                    onClick={onClose}
-                    className="block text-sm text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {item}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
+            <h3 className="text-sm font-bold text-foreground">
+              {selectedCategory.name}
+            </h3>
+          </div>
 
-          <div className="col-span-full mt-2 border-t border-border pt-4">
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            {(selectedCategory.children ?? []).map((child) => (
+              <Link
+                key={child.id}
+                href={`/products?categoryId=${child.id}`}
+                onClick={onClose}
+                className="block rounded-lg px-3 py-3 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-primary"
+              >
+                {child.name}
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-6 border-t border-border pt-4">
             <Link
-              href={selectedCategory.href}
+              href={`/products?categoryId=${selectedCategory.id}`}
               onClick={onClose}
               className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:opacity-75"
             >

@@ -20,7 +20,6 @@ function ProductsPageContent() {
 
   const search = searchParams.get("search")?.trim() ?? "";
 
-  const [categoryId, setCategoryId] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
 
@@ -40,8 +39,18 @@ function ProductsPageContent() {
     });
   };
 
+  const categoryId = searchParams.get("categoryId") ?? "";
+
   const handleCategoryChange = (value: string) => {
-    setCategoryId(value);
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value) {
+      params.set("categoryId", value);
+    } else {
+      params.delete("categoryId");
+    }
+
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     handlePageChange(1);
   };
 
@@ -90,13 +99,11 @@ function ProductsPageContent() {
     maxPrice.trim() !== "";
 
   const clearAllFilters = () => {
-    setCategoryId("");
     setMinPrice("");
     setMaxPrice("");
     handlePageChange(1);
     setFiltersOpen(false);
 
-    // عبارت جست‌وجو را هم از URL حذف می‌کنیم.
     router.replace(pathname, { scroll: false });
   };
 

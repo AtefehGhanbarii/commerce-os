@@ -6,10 +6,10 @@ import Link from "next/link";
 import { ChevronDown, Flame, Headphones, Menu, Percent } from "lucide-react";
 
 import { CategoryMenu } from "./CategoryMenu";
-import type { StoreCategory } from "./data/category-menu.data";
+import type { Category } from "@/src/features/products/types/category.types";
 
 interface StoreNavigationProps {
-  categories: StoreCategory[];
+  categories: Category[];
 }
 
 export function StoreNavigation({ categories }: StoreNavigationProps) {

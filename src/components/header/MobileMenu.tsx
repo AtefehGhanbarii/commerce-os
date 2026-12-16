@@ -3,22 +3,24 @@
 import Link from "next/link";
 
 import {
-  BookOpen,
   ChevronLeft,
   Flame,
+  Gamepad2,
   Home,
   LogOut,
+  Package,
   Percent,
-  Shirt,
+  Puzzle,
   ShoppingBag,
   Smartphone,
+  Watch,
 } from "lucide-react";
 
-import type { CategoryIcon, StoreCategory } from "./data/category-menu.data";
+import type { Category } from "@/src/features/products/types/category.types";
 
 interface MobileMenuProps {
   isOpen: boolean;
-  categories: StoreCategory[];
+  categories: Category[];
   user: {
     name: string;
     role: string;
@@ -29,11 +31,12 @@ interface MobileMenuProps {
 }
 
 const categoryIcons = {
-  smartphone: Smartphone,
-  "book-open": BookOpen,
-  shirt: Shirt,
-  home: Home,
-} satisfies Record<CategoryIcon, typeof Smartphone>;
+  "mobile-accessories": Smartphone,
+  "digital-gadgets": Watch,
+  gaming: Gamepad2,
+  "kids-toys": Puzzle,
+  "smart-home": Home,
+};
 
 export function MobileMenu({
   isOpen,
@@ -127,18 +130,20 @@ export function MobileMenu({
 
       <div className="space-y-2">
         {categories.map((category) => {
-          const Icon = categoryIcons[category.icon];
+          const Icon =
+            categoryIcons[category.slug as keyof typeof categoryIcons] ??
+            Package;
 
           return (
             <Link
-              key={category.title}
-              href={category.href}
+              key={category.id}
+              href={`/products?categoryId=${category.id}`}
               onClick={onClose}
               className="flex items-center justify-between rounded-lg px-3 py-3 text-sm text-foreground transition-colors hover:bg-surface"
             >
               <span className="flex items-center gap-3">
                 <Icon size={19} />
-                {category.title}
+                {category.name}
               </span>
 
               <ChevronLeft size={16} />

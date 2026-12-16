@@ -11,6 +11,11 @@ export interface ProductCategory {
   parentId: number | null;
   createdAt: string;
   updatedAt: string;
+  parent?: {
+    id: number;
+    name: string;
+    parentId: number | null;
+  } | null;
 }
 
 // برند

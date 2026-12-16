@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
+  Tags,
   ShoppingCart,
   Users,
   ChartNoAxesCombined,
@@ -46,6 +47,11 @@ const menuItems = [
     title: "گزارش‌ها و تحلیل‌ها",
     href: "/admin/analytics",
     icon: ChartNoAxesCombined,
+  },
+  {
+    title: "دسته‌بندی‌ها",
+    href: "/admin/categories",
+    icon: Tags,
   },
 ];
 

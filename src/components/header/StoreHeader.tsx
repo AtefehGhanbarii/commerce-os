@@ -6,12 +6,12 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 
 import { useCartStore } from "@/src/store/cart-store";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { useCategories } from "@/src/features/products/hooks/useCategories";
 
 import { HeaderSearch } from "./HeaderSearch";
 import { HeaderActions } from "./HeaderActions";
 import { StoreNavigation } from "./StoreNavigation";
 import { MobileMenu } from "./MobileMenu";
-import { storeCategories } from "./data/category-menu.data";
 
 export function StoreHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -21,6 +21,9 @@ export function StoreHeader() {
   );
 
   const { user, isLoading, logout } = useAuth();
+  const { data: categoriesData } = useCategories();
+
+  const categories = categoriesData?.data ?? [];
 
   useEffect(() => {
     useCartStore.persist.rehydrate();
@@ -36,17 +39,13 @@ export function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background">
-      {/* Announcement Bar */}
       <div className="bg-zinc-900 px-4 py-2 text-center text-xs text-white">
         <Link href="/products">تجربه خریدی متفاوت با Commerce OS</Link>
       </div>
 
-      {/* Main Header */}
       <div className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4">
-          {/* Row 1: Logo + Actions */}
           <div className="flex h-16 items-center justify-between gap-4">
-            {/* Logo */}
             <Link href="/" className="flex shrink-0 items-center gap-2">
               <span className="flex size-9 items-center justify-center rounded-xl bg-zinc-900 text-white">
                 <ShoppingBag size={19} />
@@ -57,12 +56,10 @@ export function StoreHeader() {
               </span>
             </Link>
 
-            {/* Desktop Search */}
             <div className="hidden flex-1 md:block">
               <HeaderSearch variant="desktop" />
             </div>
 
-            {/* Account + Cart */}
             <HeaderActions
               user={user}
               isLoading={isLoading}
@@ -71,9 +68,7 @@ export function StoreHeader() {
             />
           </div>
 
-          {/* Row 2: Mobile Menu + Search */}
           <div className="flex items-center gap-3 pb-3 md:hidden">
-            {/* Hamburger */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
@@ -84,7 +79,6 @@ export function StoreHeader() {
               {isMobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
 
-            {/* Mobile Search */}
             <div className="min-w-0 flex-1">
               <HeaderSearch
                 variant="mobile"
@@ -95,13 +89,11 @@ export function StoreHeader() {
         </div>
       </div>
 
-      {/* Desktop Navigation */}
-      <StoreNavigation categories={storeCategories} />
+      <StoreNavigation categories={categories} />
 
-      {/* Mobile Menu */}
       <MobileMenu
         isOpen={isMobileMenuOpen}
-        categories={storeCategories}
+        categories={categories}
         user={user}
         isLoading={isLoading}
         onClose={closeMobileMenu}
