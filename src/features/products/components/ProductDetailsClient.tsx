@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, ShieldCheck, Truck } from "lucide-react";
+import { MarkdownContent } from "./MarkdownContent";
 
 import type {
   Product,
@@ -378,9 +379,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
             </h2>
 
             <div className="mt-4 border-t border-border pt-4">
-              <p className="whitespace-pre-line text-sm leading-8 text-muted-foreground">
-                {product.description}
-              </p>
+              <MarkdownContent content={product.description} />
             </div>
           </section>
         )}

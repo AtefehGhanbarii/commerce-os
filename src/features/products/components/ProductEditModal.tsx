@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, Plus, Trash2, X, Star } from "lucide-react";
+import { MarkdownEditor } from "./MarkdownEditor";
 
 import type {
   Product,
@@ -25,7 +26,6 @@ import { useCategories } from "../hooks/useCategories";
 import { useBrands } from "../hooks/useBrands";
 
 import { Input } from "@/src/components/ui/input/Input";
-import { Textarea } from "@/src/components/ui/textarea/Textarea";
 import { FormField } from "@/src/components/ui/form/FormField";
 import { FormError } from "@/src/components/ui/form/FormError";
 import { Button } from "@/src/components/ui/button/Button";
@@ -440,6 +440,26 @@ export function ProductEditModal({
     }
   }
 
+  function findFirstErrorMessage(value: unknown): string | undefined {
+    if (!value || typeof value !== "object") {
+      return undefined;
+    }
+
+    if ("message" in value && typeof value.message === "string") {
+      return value.message;
+    }
+
+    for (const nestedValue of Object.values(value)) {
+      const message = findFirstErrorMessage(nestedValue);
+
+      if (message) {
+        return message;
+      }
+    }
+
+    return undefined;
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
@@ -483,7 +503,15 @@ export function ProductEditModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(handleSave)} className="space-y-8">
+        <form
+          onSubmit={handleSubmit(handleSave, (formErrors) => {
+            setServerError(
+              findFirstErrorMessage(formErrors) ??
+                "لطفاً اطلاعات فرم را بررسی کنید.",
+            );
+          })}
+          className="space-y-8"
+        >
           {/* اطلاعات اصلی */}
           <section className="space-y-4">
             <h3 className="border-b border-border pb-3 text-sm font-bold">
@@ -579,10 +607,15 @@ export function ProductEditModal({
               htmlFor="edit-description"
               error={errors.description?.message}
             >
-              <Textarea
-                id="edit-description"
-                rows={5}
-                {...register("description")}
+              <Controller
+                name="description"
+                control={control}
+                render={({ field }) => (
+                  <MarkdownEditor
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </FormField>
 
