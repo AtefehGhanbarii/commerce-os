@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, ShieldCheck, Truck } from "lucide-react";
 import { MarkdownContent } from "./MarkdownContent";
+import ProductReviews from "@/src/features/reviews/components/ProductReviews";
 
 import type {
   Product,
@@ -429,6 +430,12 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
           </section>
         )}
       </section>
+
+      {/* USER REVIEWS*/}
+
+      <div className="mt-8">
+        <ProductReviews productId={product.id} />
+      </div>
     </>
   );
 }

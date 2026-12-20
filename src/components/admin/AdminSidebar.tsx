@@ -11,6 +11,7 @@ import {
   Users,
   ChartNoAxesCombined,
   Settings,
+  MessageSquare,
   X,
 } from "lucide-react";
 
@@ -38,6 +39,13 @@ const menuItems = [
     href: "/admin/orders",
     icon: ShoppingCart,
   },
+
+  {
+    title: "نظرات کاربران",
+    href: "/admin/reviews",
+    icon: MessageSquare,
+  },
+
   {
     title: "مشتریان",
     href: "/admin/customers",
