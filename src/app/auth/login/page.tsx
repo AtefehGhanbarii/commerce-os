@@ -7,7 +7,7 @@ import { useAuth } from "@/src/features/auth/context/AuthContext";
 import type { AuthUser } from "@/src/features/auth/services/auth.service";
 
 export default function LoginPage() {
-  const { verifyPhoneOtp, loginWithPhonePassword } = useAuth();
+  const { verifyPhoneOtp, loginWithPhonePassword, login } = useAuth();
   const router = useRouter();
 
   function redirectAfterLogin(user: AuthUser) {
