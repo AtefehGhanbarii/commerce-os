@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ExternalLink,
   Mail,
+  Phone,
   RefreshCw,
   ShoppingBag,
   UserRound,
@@ -211,12 +212,8 @@ export function CustomerDetailsPage({ customerId }: { customerId: number }) {
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold">{customer.name}</h2>
 
-            <p
-              dir="ltr"
-              className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"
-            >
-              <Mail size={15} />
-              {customer.email}
+            <p dir="ltr" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              {customer.phone ? <><Phone size={15} />{customer.phone}</> : <><Mail size={15} />{customer.email || "بدون ایمیل"}</>}
             </p>
 
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
