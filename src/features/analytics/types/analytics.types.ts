@@ -35,7 +35,8 @@ export type TopProduct = {
 export type TopCustomer = {
   id: number;
   name: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   ordersCount: number;
   salesAmount: number;
 };
