@@ -51,8 +51,8 @@ export function verifyPhoneOtp(phone: string, code: string): Promise<AuthRespons
   });
 }
 
-export function requestPasswordReset(phone: string): Promise<{ message: string }> {
-  return apiRequest<{ message: string }>("/auth/password/forgot", {
+export function requestPasswordReset(phone: string): Promise<{ message: string; data: { phone: string; expiresIn: number; developmentCode?: string } }> {
+  return apiRequest<{ message: string; data: { phone: string; expiresIn: number; developmentCode?: string } }>("/auth/password/forgot", {
     method: "POST",
     body: { phone },
   });
