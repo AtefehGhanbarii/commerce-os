@@ -467,7 +467,7 @@ export function AdminAnalyticsPage() {
       ["نام مشتری", "ایمیل", "تعداد سفارش", "مجموع خرید موفق"],
       analytics.topCustomers.map((item) => [
         item.name,
-        item.email,
+        item.email ?? "",
         item.ordersCount,
         item.salesAmount,
       ]),
