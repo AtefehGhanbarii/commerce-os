@@ -4,39 +4,46 @@ import { useRouter } from "next/navigation";
 
 import { LoginForm } from "@/src/features/auth/components/LoginForm";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
+import type { AuthUser } from "@/src/features/auth/services/auth.service";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { verifyPhoneOtp, loginWithPhonePassword } = useAuth();
   const router = useRouter();
 
-  async function handleLogin(values: { email: string; password: string }) {
-    const user = await login(values);
-
+  function redirectAfterLogin(user: AuthUser) {
     const params = new URLSearchParams(window.location.search);
     const redirect = params.get("redirect");
-
-    // جلوگیری از Redirect به آدرس‌های خارجی یا نامعتبر
     const isValidRedirect =
       redirect &&
       redirect.startsWith("/") &&
       !redirect.startsWith("//") &&
       !redirect.startsWith("/auth");
-
-    // کاربر عادی اجازه ورود به مسیرهای مدیریت را ندارد
     const isAdminRoute = redirect?.startsWith("/admin");
 
     if (isValidRedirect && !(user.role !== "ADMIN" && isAdminRoute)) {
       router.replace(redirect);
       return;
     }
-
     router.replace(user.role === "ADMIN" ? "/admin" : "/");
+  }
+
+  async function handleVerifyOtp(phone: string, code: string) {
+    const user = await verifyPhoneOtp(phone, code);
+    redirectAfterLogin(user);
+  }
+
+  async function handlePasswordLogin(phone: string, password: string) {
+    const user = await loginWithPhonePassword(phone, password);
+    redirectAfterLogin(user);
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-8 shadow-sm">
-        <LoginForm onSubmit={handleLogin} />
+      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-7 shadow-sm sm:p-8">
+        <LoginForm
+          onVerifyOtp={handleVerifyOtp}
+          onLoginWithPassword={handlePasswordLogin}
+        />
       </div>
     </main>
   );
