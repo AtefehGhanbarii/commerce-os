@@ -10,6 +10,7 @@ import {
   Plus,
   ShoppingBag,
   Truck,
+  CreditCard,
 } from "lucide-react";
 
 import { useCartStore } from "@/src/store/cart-store";
@@ -372,6 +373,31 @@ export function CheckoutPage() {
             )}
           </section>
 
+          {/* روش پرداخت */}
+          <section className="rounded-2xl border border-border bg-background p-4 sm:p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <CreditCard size={20} className="text-foreground" />
+              <h2 className="font-bold text-foreground">روش پرداخت</h2>
+            </div>
+            <div className="flex items-start gap-3 rounded-xl border border-primary bg-surface p-4">
+              <input
+                type="radio"
+                name="paymentMethod"
+                checked
+                readOnly
+                aria-label="پرداخت آنلاین"
+                className="mt-1 h-4 w-4 accent-primary"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-foreground">پرداخت آنلاین</p>
+                <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                  پرداخت از طریق درگاه بانکی امن انجام می‌شود. در حال حاضر این تنها روش پرداخت فروشگاه است.
+                </p>
+              </div>
+              <CreditCard size={20} className="shrink-0 text-muted-foreground" />
+            </div>
+          </section>
+
           {/* محصولات سفارش */}
           <section className="rounded-2xl border border-border bg-background p-4 sm:p-6">
             <div className="mb-5 flex items-center gap-2">
@@ -559,7 +585,7 @@ export function CheckoutPage() {
             />
 
             <p className="text-[11px] leading-6 text-muted-foreground">
-              هزینه و زمان ارسال بر اساس روش انتخاب‌شده محاسبه می‌شود. پرداخت سفارش در مرحله بعد انجام خواهد شد.
+              هزینه و زمان ارسال بر اساس روش انتخاب‌شده محاسبه می‌شود. پس از ثبت سفارش، به درگاه پرداخت آنلاین منتقل می‌شوید.
             </p>
           </div>
         </aside>
