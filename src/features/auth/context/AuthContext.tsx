@@ -11,6 +11,8 @@ import {
 import {
   getCurrentUser,
   loginUser,
+  loginWithPhonePassword as loginWithPhonePasswordRequest,
+  verifyPhoneOtp as verifyPhoneOtpRequest,
   logoutUser,
   registerUser,
   type AuthUser,
@@ -25,6 +27,8 @@ type AuthContextType = {
   user: AuthUser | null;
   isLoading: boolean;
   login: (values: LoginFormValues) => Promise<AuthUser>;
+  loginWithPhonePassword: (phone: string, password: string) => Promise<AuthUser>;
+  verifyPhoneOtp: (phone: string, code: string) => Promise<AuthUser>;
   register: (values: RegisterFormValues) => Promise<AuthUser>;
   logout: () => Promise<void>;
 };
@@ -35,44 +39,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // بررسی نشست هنگام بارگذاری برنامه
   useEffect(() => {
     getCurrentUser()
-      .then((response) => {
-        setUser(response.data);
-      })
-      .catch(() => {
-        setUser(null);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .then((response) => setUser(response.data))
+      .catch(() => setUser(null))
+      .finally(() => setIsLoading(false));
   }, []);
 
-  // ورود
   const login = useCallback(async (values: LoginFormValues) => {
     const response = await loginUser(values);
-
     setUser(response.data.user);
-
     return response.data.user;
   }, []);
 
-  // ثبت‌نام و سپس ورود خودکار
+  const loginWithPhonePassword = useCallback(async (phone: string, password: string) => {
+    const response = await loginWithPhonePasswordRequest(phone, password);
+    setUser(response.data.user);
+    return response.data.user;
+  }, []);
+
+  const verifyPhoneOtp = useCallback(async (phone: string, code: string) => {
+    const response = await verifyPhoneOtpRequest(phone, code);
+    setUser(response.data.user);
+    return response.data.user;
+  }, []);
+
   const register = useCallback(async (values: RegisterFormValues) => {
     await registerUser(values);
-
-    const response = await loginUser({
-      email: values.email,
-      password: values.password,
-    });
-
+    const response = await loginUser({ email: values.email, password: values.password });
     setUser(response.data.user);
-
     return response.data.user;
   }, []);
 
-  // خروج
   const logout = useCallback(async () => {
     try {
       await logoutUser();
@@ -87,6 +85,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isLoading,
         login,
+        loginWithPhonePassword,
+        verifyPhoneOtp,
         register,
         logout,
       }}
@@ -98,10 +98,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
 }
