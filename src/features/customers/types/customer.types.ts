@@ -1,7 +1,8 @@
 export interface Customer {
   id: number;
   name: string;
-  email: string | null;\n  phone: string | null;
+  email: string | null;
+  phone: string | null;
   createdAt: string;
   totalOrders: number;
   totalPurchases: number;
