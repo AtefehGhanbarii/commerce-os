@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,6 +11,12 @@ import {
   ShoppingBag,
   Users,
 } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import {
+  DataTable,
+  dataTableFeatures,
+} from "@/src/components/ui/table/DataTable";
 
 import { useCustomers } from "../../hooks/useCustomers";
 
@@ -46,6 +53,79 @@ export function AdminCustomersPage() {
 
   const customers = data?.data ?? [];
   const pagination = data?.pagination;
+
+  type Customer = (typeof customers)[number];
+
+  const columns: ColumnDef<typeof dataTableFeatures, Customer>[] = [
+    {
+      accessorKey: "name",
+      header: "مشتری",
+      cell: ({ row }) => {
+        const customer = row.original;
+
+        return (
+          <div className="flex min-w-[220px] items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+              {getInitial(customer.name)}
+            </div>
+
+            <div className="min-w-0">
+              <Link
+                href={`/admin/customers/${customer.id}`}
+                className="font-medium transition hover:text-primary hover:underline"
+              >
+                {customer.name}
+              </Link>
+
+              <p
+                dir="ltr"
+                className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"
+              >
+                <Mail size={12} />
+                <span>{customer.email}</span>
+              </p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "createdAt",
+      header: "تاریخ عضویت",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {formatDate(row.original.createdAt)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "totalOrders",
+      header: "تعداد سفارش",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap tabular-nums">
+          {row.original.totalOrders.toLocaleString("fa-IR")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "totalPurchases",
+      header: "مجموع خرید موفق",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap font-medium">
+          {formatPrice(row.original.totalPurchases)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "lastOrderAt",
+      header: "آخرین سفارش",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {formatDate(row.original.lastOrderAt)}
+        </span>
+      ),
+    },
+  ];
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -218,64 +298,14 @@ export function AdminCustomersPage() {
           </div>
         ) : (
           <>
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[950px] text-right text-sm">
-                <thead className="bg-surface text-muted-foreground">
-                  <tr>
-                    <th className="px-5 py-4 font-medium">مشتری</th>
-                    <th className="px-5 py-4 font-medium">تاریخ عضویت</th>
-                    <th className="px-5 py-4 font-medium">تعداد سفارش</th>
-                    <th className="px-5 py-4 font-medium">مجموع خرید موفق</th>
-                    <th className="px-5 py-4 font-medium">آخرین سفارش</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {customers.map((customer) => (
-                    <tr
-                      key={customer.id}
-                      className="border-t border-border transition hover:bg-surface"
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
-                            {getInitial(customer.name)}
-                          </div>
-
-                          <div className="min-w-0">
-                            <p className="font-medium">{customer.name}</p>
-
-                            <p
-                              className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"
-                              dir="ltr"
-                            >
-                              <Mail size={12} />
-                              {customer.email}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">
-                        {formatDate(customer.createdAt)}
-                      </td>
-
-                      <td className="whitespace-nowrap px-5 py-4">
-                        {customer.totalOrders.toLocaleString("fa-IR")}
-                      </td>
-
-                      <td className="whitespace-nowrap px-5 py-4 font-medium">
-                        {formatPrice(customer.totalPurchases)}
-                      </td>
-
-                      <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">
-                        {formatDate(customer.lastOrderAt)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Desktop DataTable */}
+            <div className="hidden lg:block">
+              <DataTable
+                columns={columns}
+                data={customers}
+                minWidth="950px"
+                showPagination={false}
+              />
             </div>
 
             {/* Mobile and tablet cards */}
@@ -288,7 +318,12 @@ export function AdminCustomersPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{customer.name}</p>
+                      <Link
+                        href={`/admin/customers/${customer.id}`}
+                        className="block truncate font-semibold transition hover:text-primary"
+                      >
+                        {customer.name}
+                      </Link>
 
                       <p
                         dir="ltr"

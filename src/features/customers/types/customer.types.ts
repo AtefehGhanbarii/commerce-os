@@ -26,3 +26,38 @@ export interface GetCustomersParams {
   limit?: number;
   search?: string;
 }
+
+export interface CustomerOrderItem {
+  id: number;
+  productTitle: string;
+  quantity: number;
+  totalPrice: number;
+  imageUrl: string | null;
+}
+
+export interface CustomerOrder {
+  id: number;
+  orderNumber: string;
+  status:
+    | "PENDING_PAYMENT"
+    | "CONFIRMED"
+    | "PROCESSING"
+    | "SHIPPED"
+    | "DELIVERED"
+    | "CANCELLED";
+  paymentStatus: "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED";
+  totalAmount: number;
+  createdAt: string;
+  items: CustomerOrderItem[];
+}
+
+export interface CustomerDetails {
+  customer: Customer;
+  orders: CustomerOrder[];
+  pagination: CustomerPagination;
+}
+
+export interface CustomerDetailsResponse {
+  success: boolean;
+  data: CustomerDetails;
+}
