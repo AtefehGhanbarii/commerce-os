@@ -10,6 +10,8 @@ export interface ShippingMethod {
   minDays: number | null;
   maxDays: number | null;
   isDefault: boolean;
+  isActive?: boolean;
+  sortOrder?: number;
 }
 
 interface ShippingMethodsResponse {
