@@ -79,12 +79,8 @@ export function AdminCustomersPage() {
                 {customer.name}
               </Link>
 
-              <p
-                dir="ltr"
-                className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"
-              >
-                <Mail size={12} />
-                <span>{customer.email}</span>
+              <p dir="ltr" className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                {customer.phone ? <><Phone size={12} /><span>{customer.phone}</span></> : <><Mail size={12} /><span>{customer.email || "بدون اطلاعات تماس"}</span></>}
               </p>
             </div>
           </div>
@@ -327,12 +323,8 @@ export function AdminCustomersPage() {
                         {customer.name}
                       </Link>
 
-                      <p
-                        dir="ltr"
-                        className="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground"
-                      >
-                        <Mail size={12} className="shrink-0" />
-                        {customer.email}
+                      <p dir="ltr" className="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                        {customer.phone ? <><Phone size={12} className="shrink-0" />{customer.phone}</> : <><Mail size={12} className="shrink-0" />{customer.email || "بدون اطلاعات تماس"}</>}
                       </p>
                     </div>
                   </div>
