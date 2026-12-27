@@ -110,7 +110,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }
   async function handleEmailLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setServerError("");
-    if (!email.trim() || !/^\\S+@\\S+\\.\\S+$/.test(email.trim())) {
+    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
       setServerError("ایمیل را به‌درستی وارد کنید.");
       return;
     }
