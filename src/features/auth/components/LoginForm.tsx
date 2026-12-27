@@ -19,20 +19,22 @@ import {
 type LoginFormProps = {
   onVerifyOtp: (phone: string, code: string) => Promise<void>;
   onLoginWithPassword: (phone: string, password: string) => Promise<void>;
+  onLoginWithEmail: (email: string, password: string) => Promise<void>;
 };
 
-type Step = "phone" | "otp" | "password" | "forgot" | "reset";
+type Step = "phone" | "otp" | "password" | "forgot" | "reset" | "email";
 
 function normalizePhoneInput(value: string) {
   return value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
     .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
 }
 
-export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) {
+export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }: LoginFormProps) {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -105,6 +107,23 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
     }
   }
 
+  async function handleEmailLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setServerError("");
+    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setServerError("ایمیل را به‌درستی وارد کنید.");
+      return;
+    }
+    setLoading(true);
+    try {
+      await onLoginWithEmail(email.trim(), password);
+    } catch (error) {
+      setServerError(error instanceof Error ? error.message : "ورود ناموفق بود.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setServerError("");
@@ -116,9 +135,10 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
     }
     setLoading(true);
     try {
-      await requestPasswordReset(normalized);
+      const response = await requestPasswordReset(normalized);
       setPhone(normalized);
       setCode("");
+      setDevelopmentCode(response.data.developmentCode ?? "");
       setCountdown(60);
       setNotice("در صورت وجود حساب تأییدشده، کد بازیابی ارسال می‌شود.");
       setStep("reset");
@@ -145,6 +165,9 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
       await resetPassword(phone, code, newPassword);
       setNotice("رمز عبور تغییر کرد. اکنون می‌توانید وارد شوید.");
       setPassword("");
+      setNewPassword("");
+      setCode("");
+      setDevelopmentCode("");
       setStep("password");
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "تغییر رمز عبور ناموفق بود.");
@@ -200,6 +223,9 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
           <p className="text-center text-xs leading-6 text-muted-foreground">
             با ورود یا ثبت‌نام، قوانین و مقررات فروشگاه را می‌پذیرید.
           </p>
+          <button type="button" onClick={() => goTo("email")} className="text-sm text-muted-foreground hover:text-primary">
+            ورود با ایمیل و رمز عبور (حساب‌های قبلی)
+          </button>
         </form>
       )}
 
@@ -261,6 +287,24 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
           <FormError message={serverError} />
           <Button type="submit" block loading={loading}>ارسال کد بازیابی</Button>
           <button type="button" onClick={() => goTo("password")} className="text-sm text-primary hover:underline">بازگشت به ورود با رمز عبور</button>
+        </form>
+      )}
+
+      {step === "email" && (
+        <form onSubmit={handleEmailLogin} className="flex flex-col gap-5">
+          <div className="space-y-2">
+            <Heading level={1} variant="h2">ورود با ایمیل</Heading>
+            <p className="text-sm text-muted-foreground">این روش برای حساب‌هایی است که پیش از ورود پیامکی ساخته شده‌اند.</p>
+          </div>
+          <FormField label="ایمیل" htmlFor="legacy-email">
+            <Input id="legacy-email" type="email" autoComplete="email" placeholder="example@email.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+          </FormField>
+          <FormField label="رمز عبور" htmlFor="legacy-password">
+            <Input id="legacy-password" type="password" autoComplete="current-password" placeholder="رمز عبور" value={password} onChange={(event) => setPassword(event.target.value)} />
+          </FormField>
+          <FormError message={serverError} />
+          <Button type="submit" block loading={loading}>ورود</Button>
+          <button type="button" onClick={() => goTo("phone")} className="text-sm text-primary hover:underline">بازگشت به ورود با شماره موبایل</button>
         </form>
       )}
 
