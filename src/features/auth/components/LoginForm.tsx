@@ -54,7 +54,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
     setNotice("");
     setDevelopmentCode("");
     const normalized = normalizePhoneInput(phone).trim();
-    if (!/^09\\d{9}$/.test(normalized)) {
+    if (!/^09\d{9}$/.test(normalized)) {
       setServerError("شماره موبایل را به‌درستی وارد کنید.");
       return;
     }
@@ -78,7 +78,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setServerError("");
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       setServerError("کد تأیید باید ۶ رقم باشد.");
       return;
     }
@@ -110,7 +110,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
     setServerError("");
     setNotice("");
     const normalized = normalizePhoneInput(phone).trim();
-    if (!/^09\\d{9}$/.test(normalized)) {
+    if (!/^09\d{9}$/.test(normalized)) {
       setServerError("شماره موبایل را به‌درستی وارد کنید.");
       return;
     }
@@ -132,7 +132,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
   async function handleResetPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setServerError("");
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       setServerError("کد تأیید باید ۶ رقم باشد.");
       return;
     }
@@ -210,7 +210,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
             <p className="text-sm text-muted-foreground">کد تأیید برای شماره <bdi dir="ltr" className="font-semibold text-foreground">{phone}</bdi> پیامک شد.</p>
           </div>
           <FormField label="کد تأیید" htmlFor="otp-code">
-            <Input id="otp-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="------" value={code} onChange={(event) => setCode(normalizePhoneInput(event.target.value).replace(/\\D/g, "").slice(0, 6))} className="text-center text-xl tracking-[0.5em]" />
+            <Input id="otp-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="------" value={code} onChange={(event) => setCode(normalizePhoneInput(event.target.value).replace(/\D/g, "").slice(0, 6))} className="text-center text-xl tracking-[0.5em]" />
           </FormField>
           {developmentCode && <p className="rounded-lg bg-surface p-3 text-center text-xs text-muted-foreground">کد آزمایشی محیط توسعه: <bdi dir="ltr">{developmentCode}</bdi></p>}
           <FormError message={serverError} />
@@ -271,7 +271,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
             <p className="text-sm text-muted-foreground">کد بازیابی ارسال‌شده به <bdi dir="ltr">{phone}</bdi> را وارد کنید.</p>
           </div>
           <FormField label="کد تأیید" htmlFor="reset-code">
-            <Input id="reset-code" dir="ltr" inputMode="numeric" maxLength={6} autoComplete="one-time-code" placeholder="------" value={code} onChange={(event) => setCode(normalizePhoneInput(event.target.value).replace(/\\D/g, "").slice(0, 6))} className="text-center tracking-[0.5em]" />
+            <Input id="reset-code" dir="ltr" inputMode="numeric" maxLength={6} autoComplete="one-time-code" placeholder="------" value={code} onChange={(event) => setCode(normalizePhoneInput(event.target.value).replace(/\D/g, "").slice(0, 6))} className="text-center tracking-[0.5em]" />
           </FormField>
           <FormField label="رمز عبور جدید" htmlFor="new-password">
             <Input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="حداقل ۸ کاراکتر" />
