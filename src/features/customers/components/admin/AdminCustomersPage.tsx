@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Mail,
+  Phone,
   RefreshCw,
   Search,
   ShoppingBag,
@@ -212,7 +213,7 @@ export function AdminCustomersPage() {
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="جست‌وجو بر اساس نام یا ایمیل..."
+              placeholder="جست‌وجو بر اساس نام، موبایل یا ایمیل..."
               className="h-11 w-full rounded-xl border border-border bg-background pr-10 pl-3 text-sm outline-none transition focus:border-primary"
             />
           </div>
