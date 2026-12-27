@@ -12,6 +12,7 @@ import {
   ChartNoAxesCombined,
   Settings,
   MessageSquare,
+  Truck,
   X,
 } from "lucide-react";
 
@@ -60,6 +61,11 @@ const menuItems = [
     title: "دسته‌بندی‌ها",
     href: "/admin/categories",
     icon: Tags,
+  },
+  {
+    title: "روش‌های ارسال",
+    href: "/admin/shipping",
+    icon: Truck,
   },
 ];
 

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   MapPin,
@@ -16,6 +15,7 @@ import {
 import { useCartStore } from "@/src/store/cart-store";
 import { useAddresses } from "@/src/features/addresses/hooks/useAddresses";
 import { useCreateOrder } from "@/src/features/orders/hooks/useOrderMutations";
+import { useShippingMethods } from "../hooks/useShippingMethods";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -23,8 +23,6 @@ const formatPrice = (price: number) =>
   new Intl.NumberFormat("fa-IR").format(price);
 
 export function CheckoutPage() {
-  const router = useRouter();
-
   const items = useCartStore((state) => state.items);
   const hasHydrated = useCartStore((state) => state.hasHydrated);
   const clearCart = useCartStore((state) => state.clearCart);
@@ -33,6 +31,7 @@ export function CheckoutPage() {
     null,
   );
   const [customerNote, setCustomerNote] = useState("");
+  const [selectedShippingMethodId, setSelectedShippingMethodId] = useState<number | null>(null);
 
   // شناسه سفارش ساخته‌شده؛ برای جلوگیری از ثبت سفارش تکراری
   const [createdOrderId, setCreatedOrderId] = useState<number | null>(null);
@@ -41,8 +40,10 @@ export function CheckoutPage() {
 
   const addressesQuery = useAddresses();
   const createOrderMutation = useCreateOrder();
+  const shippingMethodsQuery = useShippingMethods();
 
   const addresses = addressesQuery.data?.data ?? [];
+  const shippingMethods = shippingMethodsQuery.data?.data ?? [];
 
   const defaultAddress = addresses.find((address) => address.isDefault);
 
@@ -54,12 +55,24 @@ export function CheckoutPage() {
     [addresses, effectiveAddressId],
   );
 
+  const effectiveShippingMethodId =
+    selectedShippingMethodId ??
+    shippingMethods.find((method) => method.isDefault)?.id ??
+    shippingMethods[0]?.id ??
+    null;
+
+  const selectedShippingMethod = shippingMethods.find(
+    (method) => method.id === effectiveShippingMethodId,
+  );
+
   const subtotal = items.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
 
   const totalQuantity = items.reduce((total, item) => total + item.quantity, 0);
+  const shippingCost = selectedShippingMethod?.price ?? 0;
+  const estimatedTotal = subtotal + shippingCost;
 
   // شروع پرداخت سفارش
   const handleStartPayment = async (orderId: number) => {
@@ -105,6 +118,7 @@ export function CheckoutPage() {
       if (!orderId) {
         const response = await createOrderMutation.mutateAsync({
           addressId: selectedAddress.id,
+          shippingMethodId: effectiveShippingMethodId!,
           items: items.map((item) => ({
             variantId: item.variantId,
             quantity: item.quantity,
@@ -286,6 +300,78 @@ export function CheckoutPage() {
             )}
           </section>
 
+          {/* روش ارسال */}
+          <section className="rounded-2xl border border-border bg-background p-4 sm:p-6">
+            <div className="mb-5 flex items-center gap-2">
+              <Truck size={20} className="text-foreground" />
+              <h2 className="font-bold text-foreground">روش ارسال سفارش</h2>
+            </div>
+
+            {shippingMethodsQuery.isLoading ? (
+              <div className="h-24 animate-pulse rounded-xl bg-surface" />
+            ) : shippingMethodsQuery.isError ? (
+              <div className="rounded-xl bg-danger/5 p-4 text-sm text-danger">
+                دریافت روش‌های ارسال با خطا مواجه شد.
+                <button
+                  type="button"
+                  onClick={() => shippingMethodsQuery.refetch()}
+                  className="mr-2 font-medium underline"
+                >
+                  تلاش مجدد
+                </button>
+              </div>
+            ) : shippingMethods.length === 0 ? (
+              <p className="rounded-xl bg-surface p-4 text-sm text-muted-foreground">
+                در حال حاضر روش ارسالی برای سفارش فعال نیست.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {shippingMethods.map((method) => (
+                  <label
+                    key={method.id}
+                    className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${
+                      effectiveShippingMethodId === method.id
+                        ? "border-primary bg-surface"
+                        : "border-border hover:bg-surface"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="shippingMethod"
+                      value={method.id}
+                      checked={effectiveShippingMethodId === method.id}
+                      disabled={Boolean(createdOrderId)}
+                      onChange={() => setSelectedShippingMethodId(method.id)}
+                      className="mt-1 h-4 w-4 accent-primary"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {method.name}
+                        </span>
+                        <span className="text-sm font-bold text-foreground">
+                          {method.price === 0
+                            ? "پرداخت کرایه در مقصد"
+                            : `${formatPrice(method.price)} تومان`}
+                        </span>
+                      </div>
+                      {method.description && (
+                        <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                          {method.description}
+                        </p>
+                      )}
+                      {method.minDays !== null && method.maxDays !== null && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          زمان تقریبی تحویل: {formatPrice(method.minDays)} تا {formatPrice(method.maxDays)} روز کاری
+                        </p>
+                      )}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+          </section>
+
           {/* محصولات سفارش */}
           <section className="rounded-2xl border border-border bg-background p-4 sm:p-6">
             <div className="mb-5 flex items-center gap-2">
@@ -387,8 +473,12 @@ export function CheckoutPage() {
 
             <div className="flex justify-between gap-3 text-sm">
               <span className="text-muted-foreground">هزینه ارسال</span>
-              <span className="text-xs text-muted-foreground">
-                محاسبه در مرحله نهایی
+              <span className="font-medium text-foreground">
+                {selectedShippingMethod
+                  ? shippingCost === 0
+                    ? "پرداخت در مقصد"
+                    : `${formatPrice(shippingCost)} تومان`
+                  : "—"}
               </span>
             </div>
           </div>
@@ -402,7 +492,7 @@ export function CheckoutPage() {
 
             <div className="text-left">
               <p className="text-lg font-bold text-foreground">
-                {formatPrice(subtotal)}
+                {formatPrice(estimatedTotal)}
               </p>
               <p className="text-[10px] text-muted-foreground">تومان</p>
             </div>
@@ -412,9 +502,12 @@ export function CheckoutPage() {
             type="button"
             onClick={handleCreateOrder}
             disabled={
-              (!createdOrderId && !selectedAddress) ||
+              (!createdOrderId && (!selectedAddress || !effectiveShippingMethodId)) ||
               addressesQuery.isLoading ||
+              shippingMethodsQuery.isLoading ||
+              shippingMethodsQuery.isError ||
               addressesQuery.isError ||
+              shippingMethods.length === 0 ||
               createOrderMutation.isPending
             }
             className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
@@ -466,7 +559,7 @@ export function CheckoutPage() {
             />
 
             <p className="text-[11px] leading-6 text-muted-foreground">
-              پس از ثبت سفارش، برای تکمیل خرید به درگاه پرداخت هدایت خواهید شد.
+              هزینه و زمان ارسال بر اساس روش انتخاب‌شده محاسبه می‌شود. پرداخت سفارش در مرحله بعد انجام خواهد شد.
             </p>
           </div>
         </aside>
