@@ -109,6 +109,7 @@ export interface CreateOrderInput {
     quantity: number;
   }[];
   customerNote?: string;
+  shippingMethodId: number;
 }
 
 export interface OrderStats {
