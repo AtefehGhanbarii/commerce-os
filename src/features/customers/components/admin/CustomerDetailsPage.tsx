@@ -61,10 +61,16 @@ function formatDate(date: string | null, withTime = false) {
   if (!date) return "—";
 
   return new Intl.DateTimeFormat("fa-IR", {
+    timeZone: "Asia/Tehran",
     year: "numeric",
     month: "long",
     day: "numeric",
-    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    ...(withTime
+      ? {
+          hour: "2-digit",
+          minute: "2-digit",
+        }
+      : {}),
   }).format(new Date(date));
 }
 

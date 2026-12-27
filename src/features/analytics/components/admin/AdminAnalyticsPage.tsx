@@ -61,13 +61,12 @@ const chartColors = [
 ];
 
 const orderStatusLabels: Record<string, string> = {
-  PENDING: "در انتظار پرداخت",
+  PENDING_PAYMENT: "در انتظار پرداخت",
   CONFIRMED: "تأیید شده",
   PROCESSING: "در حال پردازش",
   SHIPPED: "ارسال شده",
   DELIVERED: "تحویل شده",
   CANCELLED: "لغو شده",
-  RETURNED: "مرجوع شده",
 };
 
 const paymentStatusLabels: Record<string, string> = {

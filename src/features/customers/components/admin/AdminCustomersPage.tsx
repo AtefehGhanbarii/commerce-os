@@ -28,6 +28,7 @@ function formatDate(date: string | null) {
   if (!date) return "بدون سفارش";
 
   return new Intl.DateTimeFormat("fa-IR", {
+    timeZone: "Asia/Tehran",
     year: "numeric",
     month: "long",
     day: "numeric",
