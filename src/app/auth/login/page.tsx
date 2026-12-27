@@ -37,12 +37,18 @@ export default function LoginPage() {
     redirectAfterLogin(user);
   }
 
+  async function handleEmailLogin(email: string, password: string) {
+    const user = await login({ email, password });
+    redirectAfterLogin(user);
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-border bg-background p-7 shadow-sm sm:p-8">
         <LoginForm
           onVerifyOtp={handleVerifyOtp}
           onLoginWithPassword={handlePasswordLogin}
+          onLoginWithEmail={handleEmailLogin}
         />
       </div>
     </main>
