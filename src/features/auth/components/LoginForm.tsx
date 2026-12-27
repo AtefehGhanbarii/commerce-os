@@ -135,9 +135,10 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }
     }
     setLoading(true);
     try {
-      await requestPasswordReset(normalized);
+      const response = await requestPasswordReset(normalized);
       setPhone(normalized);
       setCode("");
+      setDevelopmentCode(response.data.developmentCode ?? "");
       setCountdown(60);
       setNotice("در صورت وجود حساب تأییدشده، کد بازیابی ارسال می‌شود.");
       setStep("reset");
@@ -164,6 +165,9 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }
       await resetPassword(phone, code, newPassword);
       setNotice("رمز عبور تغییر کرد. اکنون می‌توانید وارد شوید.");
       setPassword("");
+      setNewPassword("");
+      setCode("");
+      setDevelopmentCode("");
       setStep("password");
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "تغییر رمز عبور ناموفق بود.");
