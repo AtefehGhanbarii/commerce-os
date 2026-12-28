@@ -215,8 +215,8 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) 
           <p className="text-center text-xs leading-6 text-muted-foreground">
             با ورود یا ثبت‌نام، قوانین و مقررات فروشگاه را می‌پذیرید.
           </p>
-          <button type="button" onClick={() => goTo("email")} className="text-sm text-muted-foreground hover:text-primary">
-            ورود با ایمیل و رمز عبور (حساب‌های قبلی)
+          <button type="button" onClick={() => (setIdentifier(phone), goTo("password"))} className="text-sm text-muted-foreground hover:text-primary">
+            ورود با موبایل یا ایمیل و رمز عبور
           </button>
         </form>
       )}
