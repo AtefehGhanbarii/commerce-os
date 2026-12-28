@@ -217,17 +217,12 @@ export default function AdminPaymentsPage() {
               />
             </label>
 
-            <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-foreground">محیط</span>
-              <select
-                value={form.environment}
-                onChange={(event) => updateField("environment", event.target.value as PaymentGatewayInput["environment"])}
-                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-              >
-                <option value="SANDBOX">آزمایشی</option>
-                <option value="PRODUCTION">عملیاتی</option>
-              </select>
-            </label>
+            <div className="space-y-1.5 text-sm">
+              <span className="font-medium text-foreground">محیط درگاه</span>
+              <p className="rounded-lg border border-border bg-surface px-3 py-2.5 text-muted-foreground">
+                آزمایشی (Sandbox) — درگاه MOCK فقط در این محیط پشتیبانی می‌شود.
+              </p>
+            </div>
 
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium text-foreground">
@@ -237,6 +232,7 @@ export default function AdminPaymentsPage() {
                 type="password"
                 autoComplete="new-password"
                 required={!editingId}
+                minLength={32}
                 value={form.credentials?.mockSecret ?? ""}
                 onChange={(event) =>
                   updateField("credentials", { mockSecret: event.target.value })
