@@ -25,10 +25,15 @@ export function loginUser(values: LoginFormValues): Promise<AuthResponse> {
   return apiRequest<AuthResponse>("/auth/login", { method: "POST", body: values });
 }
 
-export function loginWithPhonePassword(phone: string, password: string): Promise<AuthResponse> {
+export function loginWithPhonePassword(identifier: string, password: string): Promise<AuthResponse> {
+  const value = identifier.trim();
+  const body = value.includes("@")
+    ? { email: value.toLowerCase(), password }
+    : { phone: value, password };
+
   return apiRequest<AuthResponse>("/auth/login", {
     method: "POST",
-    body: { phone, password },
+    body,
   });
 }
 
