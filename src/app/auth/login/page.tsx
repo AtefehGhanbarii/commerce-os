@@ -32,13 +32,10 @@ export default function LoginPage() {
     redirectAfterLogin(user);
   }
 
-  async function handlePasswordLogin(phone: string, password: string) {
-    const user = await loginWithPhonePassword(phone, password);
-    redirectAfterLogin(user);
-  }
-
-  async function handleEmailLogin(email: string, password: string) {
-    const user = await login({ email, password });
+  async function handlePasswordLogin(identifier: string, password: string) {
+    const user = identifier.includes("@")
+      ? await login({ email: identifier, password })
+      : await loginWithPhonePassword(identifier, password);
     redirectAfterLogin(user);
   }
 
