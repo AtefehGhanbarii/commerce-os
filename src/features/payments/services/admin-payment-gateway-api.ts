@@ -20,12 +20,12 @@ export type PaymentGatewayConfig = {
 export type PaymentGatewayInput = {
   code: string;
   displayName: string;
-  provider: "MOCK";
+  provider: "MOCK" | "ZARINPAL";
   environment: PaymentGatewayEnvironment;
   isActive: boolean;
   isDefault: boolean;
   sortOrder: number;
-  credentials?: { mockSecret: string };
+  credentials?: { mockSecret?: string; merchantId?: string };
 };
 
 type ApiResponse<T> = {
