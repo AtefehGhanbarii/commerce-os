@@ -28,7 +28,7 @@ function normalizePhoneInput(value: string) {
     .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
 }
 
-export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }: LoginFormProps) {
+export function LoginForm({ onVerifyOtp, onLoginWithPassword }: LoginFormProps) {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -98,7 +98,7 @@ export function LoginForm({ onVerifyOtp, onLoginWithPassword, onLoginWithEmail }
     const identifier = phone.trim();
     const isEmail = identifier.includes("@");
     const normalizedPhone = normalizePhoneInput(identifier);
-    if (isEmail ? !/^\\S+@\\S+\\.\\S+$/.test(identifier) : !/^09\\d{9}$/.test(normalizedPhone)) {
+    if (isEmail ? !/^\S+@\S+\.\S+$/.test(identifier) : !/^09\d{9}$/.test(normalizedPhone)) {
       setServerError("شماره موبایل یا ایمیل را به‌درستی وارد کنید.");
       return;
     }
