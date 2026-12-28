@@ -45,7 +45,6 @@ export default function LoginPage() {
         <LoginForm
           onVerifyOtp={handleVerifyOtp}
           onLoginWithPassword={handlePasswordLogin}
-          onLoginWithEmail={handleEmailLogin}
         />
       </div>
     </main>
