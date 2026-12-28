@@ -13,6 +13,7 @@ import {
   Settings,
   MessageSquare,
   Truck,
+  CreditCard,
   X,
 } from "lucide-react";
 
@@ -66,6 +67,11 @@ const menuItems = [
     title: "روش‌های ارسال",
     href: "/admin/shipping",
     icon: Truck,
+  },
+  {
+    title: "درگاه‌های پرداخت",
+    href: "/admin/payments",
+    icon: CreditCard,
   },
 ];
 
