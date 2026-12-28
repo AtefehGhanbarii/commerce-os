@@ -46,13 +46,15 @@ export default function AdminPaymentsPage() {
         return createAdminPaymentGateway(form);
       }
 
+      const mockSecret = form.credentials?.mockSecret?.trim();
+      const merchantId = form.credentials?.merchantId?.trim();
       const credentials =
         form.provider === "MOCK"
-          ? form.credentials?.mockSecret?.trim()
-            ? { mockSecret: form.credentials.mockSecret.trim() }
+          ? mockSecret
+            ? { mockSecret }
             : undefined
-          : form.credentials?.merchantId?.trim()
-            ? { merchantId: form.credentials.merchantId.trim() }
+          : merchantId
+            ? { merchantId }
             : undefined;
 
       return updateAdminPaymentGateway(editingId, {
