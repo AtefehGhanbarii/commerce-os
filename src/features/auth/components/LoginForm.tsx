@@ -19,7 +19,6 @@ import {
 type LoginFormProps = {
   onVerifyOtp: (phone: string, code: string) => Promise<void>;
   onLoginWithPassword: (identifier: string, password: string) => Promise<void>;
-  onLoginWithEmail: (email: string, password: string) => Promise<void>;
 };
 
 type Step = "phone" | "otp" | "password" | "forgot" | "reset";
