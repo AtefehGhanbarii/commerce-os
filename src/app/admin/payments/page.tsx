@@ -8,6 +8,7 @@ import {
   getAdminPaymentGateways,
   updateAdminPaymentGateway,
   type PaymentGatewayConfig,
+  type PaymentGatewayEnvironment,
   type PaymentGatewayInput,
 } from "@/src/features/payments/services/admin-payment-gateway-api";
 
@@ -45,16 +46,24 @@ export default function AdminPaymentsPage() {
         return createAdminPaymentGateway(form);
       }
 
-      const { credentials, ...config } = form;
+      const mockSecret = form.credentials?.mockSecret?.trim();
+      const merchantId = form.credentials?.merchantId?.trim();
+      const credentials =
+        form.provider === "MOCK"
+          ? mockSecret
+            ? { mockSecret }
+            : undefined
+          : merchantId
+            ? { merchantId }
+            : undefined;
+
       return updateAdminPaymentGateway(editingId, {
-        displayName: config.displayName,
-        environment: config.environment,
-        isActive: config.isActive,
-        isDefault: config.isDefault,
-        sortOrder: config.sortOrder,
-        ...(credentials?.mockSecret.trim()
-          ? { credentials: { mockSecret: credentials.mockSecret.trim() } }
-          : {}),
+        displayName: form.displayName,
+        environment: form.environment,
+        isActive: form.isActive,
+        isDefault: form.isDefault,
+        sortOrder: form.sortOrder,
+        ...(credentials ? { credentials } : {}),
       });
     },
     onSuccess: () => {
@@ -73,16 +82,18 @@ export default function AdminPaymentsPage() {
   ) => setForm((current) => ({ ...current, [key]: value }));
 
   const startEdit = (gateway: PaymentGatewayConfig) => {
+    const provider = gateway.provider === "ZARINPAL" ? "ZARINPAL" : "MOCK";
+
     setEditingId(gateway.id);
     setForm({
       code: gateway.code,
       displayName: gateway.displayName,
-      provider: "MOCK",
+      provider,
       environment: gateway.environment,
       isActive: gateway.isActive,
       isDefault: gateway.isDefault,
       sortOrder: gateway.sortOrder,
-      credentials: { mockSecret: "" },
+      credentials: provider === "MOCK" ? { mockSecret: "" } : { merchantId: "" },
     });
     setFeedback("");
   };
@@ -93,7 +104,20 @@ export default function AdminPaymentsPage() {
     setFeedback("");
   };
 
+  const changeProvider = (provider: PaymentGatewayInput["provider"]) => {
+    setForm((current) => ({
+      ...current,
+      provider,
+      code: provider === "ZARINPAL" ? "zarinpal-sandbox" : "mock-sandbox",
+      displayName: provider === "ZARINPAL" ? "زرین‌پال آزمایشی" : "درگاه آزمایشی",
+      environment: "SANDBOX",
+      credentials:
+        provider === "ZARINPAL" ? { merchantId: "" } : { mockSecret: "" },
+    }));
+  };
+
   const gateways = query.data?.data ?? [];
+  const isMock = form.provider === "MOCK";
 
   return (
     <div className="space-y-6">
@@ -155,7 +179,8 @@ export default function AdminPaymentsPage() {
                       )}
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {gateway.code} · {gateway.provider} · {gateway.environment === "SANDBOX" ? "آزمایشی" : "عملیاتی"}
+                      {gateway.code} · {gateway.provider} ·{" "}
+                      {gateway.environment === "SANDBOX" ? "آزمایشی" : "عملیاتی"}
                     </p>
                     <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                       {gateway.hasCredentials ? (
@@ -183,7 +208,7 @@ export default function AdminPaymentsPage() {
           <div className="mb-5 flex items-center gap-2">
             <CreditCard size={19} />
             <h2 className="font-semibold text-foreground">
-              {editingId ? "ویرایش درگاه" : "افزودن درگاه آزمایشی"}
+              {editingId ? "ویرایش درگاه" : "افزودن درگاه"}
             </h2>
           </div>
 
@@ -195,13 +220,34 @@ export default function AdminPaymentsPage() {
             }}
             className="space-y-4"
           >
+            {!editingId && (
+              <label className="block space-y-1.5 text-sm">
+                <span className="font-medium text-foreground">نوع درگاه</span>
+                <select
+                  value={form.provider}
+                  onChange={(event) =>
+                    changeProvider(event.target.value as PaymentGatewayInput["provider"])
+                  }
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+                >
+                  <option value="MOCK">درگاه آزمایشی داخلی (MOCK)</option>
+                  <option value="ZARINPAL">زرین‌پال</option>
+                </select>
+              </label>
+            )}
+
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium text-foreground">کد یکتا</span>
               <input
                 required
                 disabled={Boolean(editingId)}
                 value={form.code}
-                onChange={(event) => updateField("code", event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                onChange={(event) =>
+                  updateField(
+                    "code",
+                    event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+                  )
+                }
                 className="h-10 w-full rounded-lg border border-border bg-background px-3 text-left text-sm outline-none focus:border-primary disabled:bg-surface"
               />
             </label>
@@ -212,38 +258,69 @@ export default function AdminPaymentsPage() {
                 required
                 value={form.displayName}
                 onChange={(event) => updateField("displayName", event.target.value)}
-                placeholder="درگاه آزمایشی"
+                placeholder="نام درگاه"
                 className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
               />
             </label>
 
-            <div className="space-y-1.5 text-sm">
-              <span className="font-medium text-foreground">محیط درگاه</span>
-              <p className="rounded-lg border border-border bg-surface px-3 py-2.5 text-muted-foreground">
-                آزمایشی (Sandbox) — درگاه MOCK فقط در این محیط پشتیبانی می‌شود.
-              </p>
-            </div>
-
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-foreground">
-                کلید محرمانه MOCK {editingId ? "(در صورت تغییر وارد کن)" : ""}
-              </span>
-              <input
-                type="password"
-                autoComplete="new-password"
-                required={!editingId}
-                minLength={32}
-                value={form.credentials?.mockSecret ?? ""}
+              <span className="font-medium text-foreground">محیط درگاه</span>
+              <select
+                value={form.environment}
                 onChange={(event) =>
-                  updateField("credentials", { mockSecret: event.target.value })
+                  updateField("environment", event.target.value as PaymentGatewayEnvironment)
                 }
-                placeholder={editingId ? "برای حفظ کلید فعلی خالی بگذار" : "حداقل ۳۲ کاراکتر"}
-                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-left text-sm outline-none focus:border-primary"
-              />
-              <span className="block text-xs leading-5 text-muted-foreground">
-                کلید به‌صورت رمزنگاری‌شده ذخیره می‌شود و بعداً قابل مشاهده نیست.
-              </span>
+                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+              >
+                <option value="SANDBOX">آزمایشی (Sandbox)</option>
+                <option value="PRODUCTION">عملیاتی (Production)</option>
+              </select>
             </label>
+
+            {isMock ? (
+              <label className="block space-y-1.5 text-sm">
+                <span className="font-medium text-foreground">
+                  کلید محرمانه MOCK {editingId ? "(در صورت تغییر وارد کن)" : ""}
+                </span>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  required={!editingId}
+                  minLength={32}
+                  value={form.credentials?.mockSecret ?? ""}
+                  onChange={(event) =>
+                    updateField("credentials", { mockSecret: event.target.value })
+                  }
+                  placeholder={editingId ? "برای حفظ کلید فعلی خالی بگذار" : "حداقل ۳۲ کاراکتر"}
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-left text-sm outline-none focus:border-primary"
+                />
+                <span className="block text-xs leading-5 text-muted-foreground">
+                  کلید به‌صورت رمزنگاری‌شده ذخیره می‌شود و بعداً قابل مشاهده نیست.
+                </span>
+              </label>
+            ) : (
+              <label className="block space-y-1.5 text-sm">
+                <span className="font-medium text-foreground">
+                  شناسه پذیرنده زرین‌پال {editingId ? "(برای حفظ مقدار فعلی خالی بگذار)" : ""}
+                </span>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  required={!editingId}
+                  minLength={36}
+                  maxLength={36}
+                  value={form.credentials?.merchantId ?? ""}
+                  onChange={(event) =>
+                    updateField("credentials", { merchantId: event.target.value.trim() })
+                  }
+                  placeholder="شناسه ۳۶ کاراکتری پذیرنده"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-left text-sm outline-none focus:border-primary"
+                />
+                <span className="block text-xs leading-5 text-muted-foreground">
+                  شناسه پذیرنده در سرور رمزنگاری می‌شود و در پاسخ‌های API نمایش داده نمی‌شود.
+                </span>
+              </label>
+            )}
 
             <label className="flex items-center gap-2 text-sm text-foreground">
               <input
@@ -293,10 +370,19 @@ export default function AdminPaymentsPage() {
         </section>
       </div>
 
-      <p className="text-xs leading-6 text-muted-foreground">
-        در حال حاضر فقط درگاه آزمایشی MOCK قابل استفاده است. پس از پیاده‌سازی Adapter بانکی،
-        گزینه‌های همان درگاه در این بخش قابل مدیریت خواهند بود.
-      </p>
+      <div className="rounded-xl border border-border bg-surface p-4 text-xs leading-6 text-muted-foreground">
+        <p>
+          مبالغ فروشگاه به تومان ذخیره می‌شوند و هنگام ارسال درخواست به زرین‌پال به ریال تبدیل
+          خواهند شد.
+        </p>
+        <p className="mt-1">
+          برای دریافت callback، مقدار API_URL در تنظیمات بک‌اند باید آدرس عمومی و قابل دسترس
+          سرور باشد؛ آدرس localhost برای بازگشت زرین‌پال قابل استفاده نیست.
+        </p>
+        <p className="mt-1">
+          تا زمان ثبت اطلاعات پذیرنده و آزمایش کامل مسیر بازگشت، درگاه عملیاتی را فعال نکن.
+        </p>
+      </div>
     </div>
   );
 }
