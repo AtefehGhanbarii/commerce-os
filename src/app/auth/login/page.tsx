@@ -7,7 +7,7 @@ import { useAuth } from "@/src/features/auth/context/AuthContext";
 import type { AuthUser } from "@/src/features/auth/services/auth.service";
 
 export default function LoginPage() {
-  const { verifyPhoneOtp, loginWithPhonePassword, login } = useAuth();
+  const { verifyPhoneOtp, loginWithPhonePassword } = useAuth();
   const router = useRouter();
 
   function redirectAfterLogin(user: AuthUser) {
@@ -32,13 +32,8 @@ export default function LoginPage() {
     redirectAfterLogin(user);
   }
 
-  async function handlePasswordLogin(phone: string, password: string) {
-    const user = await loginWithPhonePassword(phone, password);
-    redirectAfterLogin(user);
-  }
-
-  async function handleEmailLogin(email: string, password: string) {
-    const user = await login({ email, password });
+  async function handlePasswordLogin(identifier: string, password: string) {
+    const user = await loginWithPhonePassword(identifier, password);
     redirectAfterLogin(user);
   }
 
@@ -48,7 +43,6 @@ export default function LoginPage() {
         <LoginForm
           onVerifyOtp={handleVerifyOtp}
           onLoginWithPassword={handlePasswordLogin}
-          onLoginWithEmail={handleEmailLogin}
         />
       </div>
     </main>
